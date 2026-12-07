@@ -52,11 +52,7 @@ RUN curl -L -s -f -o /tmp/ros2-apt-source.deb https://github.com/ros-infrastruct
     && rm -rf /var/lib/apt/lists/*
 
 # Install TensorRT 10.15.1.29 for CUDA 13.1
-RUN rm -f /etc/apt/sources.list.d/cuda*.list && \
-    curl -fsSLO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb && \
-    dpkg -i cuda-keyring_1.1-1_all.deb && \
-    rm -f cuda-keyring_1.1-1_all.deb && \
-    apt-get update && \
+RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libnvinfer-dev=10.15.1.29-1+cuda13.1 \
         libnvinfer10=10.15.1.29-1+cuda13.1 \
