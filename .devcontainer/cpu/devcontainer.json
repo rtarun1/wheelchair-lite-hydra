@@ -1,0 +1,28 @@
+{
+    "name": "Wheelchair Lite (CPU)",
+    "dockerComposeFile": "../../compose.yaml",
+    "service": "cpu",
+    "runServices": ["cpu"],
+    "overrideCommand": true,
+    "workspaceFolder": "/home/ubuntu/wheelchair_lite/src",
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "C_Cpp.default.intelliSenseMode": "gcc-x64",
+                "files.autoSave": "onFocusChange"
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools",
+                "DotJoshJohnson.xml",
+                "redhat.vscode-yaml",
+                "ms-azuretools.vscode-docker",
+                "Ranch-Hand-Robotics.rde-pack"
+            ]
+        }
+    },
+    "initializeCommand": "xhost +local:root",
+    "postStartCommand": "sudo chown -R ubuntu:ubuntu /home/ubuntu/wheelchair_lite",
+    "postCreateCommand": "bash /home/ubuntu/wheelchair_lite/src/scripts/post_create.sh"
+}

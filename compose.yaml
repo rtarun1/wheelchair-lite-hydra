@@ -1,0 +1,49 @@
+x-common-env: &common-env
+  DISPLAY: ${DISPLAY}
+  WAYLAND_DISPLAY: ${WAYLAND_DISPLAY}
+  XDG_RUNTIME_DIR: ${XDG_RUNTIME_DIR}
+  QT_X11_NO_MITSHM: "1"
+
+x-common: &common
+  privileged: true
+  network_mode: host
+  ipc: host
+  # shm_size: 12gb
+  working_dir: /home/ubuntu/wheelchair_lite/src
+  stdin_open: true
+  tty: true
+  command: sleep infinity
+  volumes:
+    - .:/home/ubuntu/wheelchair_lite/src
+    - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    - ${HOME}/.Xauthority:/root/.Xauthority:rw
+    - /dev:/dev          # RealSense and motor driver
+    - /media:/media:rw
+
+services:
+  cpu:
+    <<: *common
+    image: ghcr.io/rtarun1/wheelchair_lite_cpu_amd64:v0.4
+    container_name: wheelchair_lite_cpu
+    environment:
+      <<: *common-env
+      ROS_DOMAIN_ID: "76"
+
+  gpu:
+    <<: *common
+    image: ghcr.io/rtarun1/wheelchair_lite_gpu_amd64:v0.4
+    container_name: wheelchair_lite_gpu
+    environment:
+      <<: *common-env
+      ROS_DOMAIN_ID: "76"
+      NVIDIA_DRIVER_CAPABILITIES: all
+      NVIDIA_VISIBLE_DEVICES: all
+      __NV_PRIME_RENDER_OFFLOAD: "1"
+      __GLX_VENDOR_LIBRARY_NAME: nvidia
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

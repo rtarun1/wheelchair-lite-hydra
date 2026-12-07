@@ -1,0 +1,74 @@
+name: Build Wheelchair Lite Containers
+
+on:
+  push:
+    tags:
+      - 'dev*'
+      - 'v*'
+
+jobs:
+
+  # Stage 0: Check conditions and set variables
+  get-version:
+    runs-on: ubuntu-latest
+
+    outputs:
+      image_version: ${{ steps.set_version.outputs.image_version }}
+
+    permissions:
+      packages: write
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set image version
+        id: set_version
+        run: |
+          echo "image_version=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+
+# Stage 1: Wheelchair Lite images (AMD64/x86) Ubuntu Noble
+  Wheelchair_Lite_AMD64_noble:
+    needs: get-version
+    name: Wheelchair Lite Images (AMD64) Noble
+    permissions:
+      packages: write
+      contents: read
+    strategy:
+      matrix:
+        include:
+          - variant: gpu
+            base_image: nvidia/cuda:13.1.2-devel-ubuntu24.04
+          - variant: cpu
+            base_image: ubuntu:24.04
+    uses: ./.github/workflows/build-workflow.yaml
+    with:
+      build_context: .devcontainer
+      image_name: wheelchair_lite_${{ matrix.variant }}_amd64
+      image_version: ${{ github.ref_name }}
+      runs_on: ubuntu-24.04
+      build_args: BASE_IMAGE=${{ matrix.base_image }}
+
+  # Stage 2: Create release
+  # if the tag is v*, create a pre-release
+  create-release:
+    needs: [Wheelchair_Lite_AMD64_noble]
+    if: startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: read
+      pull-requests: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        id: create_release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: ${{ github.ref_name }}
+          prerelease: true
+          generateReleaseNotes: true
