@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=nvidia/cuda:13.1.2-devel-ubuntu24.04
+ARG BASE_IMAGE=nvidia/cuda:13.0.0-tensorrt-devel-ubuntu24.04
 FROM $BASE_IMAGE
 
 # basic args
@@ -51,20 +51,6 @@ RUN curl -L -s -f -o /tmp/ros2-apt-source.deb https://github.com/ros-infrastruct
     && rm -f /tmp/ros2-apt-source.deb \
     && rm -rf /var/lib/apt/lists/*
 
-# Install TensorRT 10.15.1.29 for CUDA 13.1
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        libnvinfer-dev=10.15.1.29-1+cuda13.1 \
-        libnvinfer10=10.15.1.29-1+cuda13.1 \
-        libnvinfer-headers-dev=10.15.1.29-1+cuda13.1 \
-        libnvinfer-plugin-dev=10.15.1.29-1+cuda13.1 \
-        libnvinfer-plugin10=10.15.1.29-1+cuda13.1 \
-        libnvinfer-headers-plugin-dev=10.15.1.29-1+cuda13.1 \
-        libnvonnxparsers-dev=10.15.1.29-1+cuda13.1 \
-        libnvonnxparsers10=10.15.1.29-1+cuda13.1 \
-        libnvinfer-bin=10.15.1.29-1+cuda13.1 && \
-    rm -rf /var/lib/apt/lists/*
-   
 RUN apt-get update && apt-get install -y --no-install-recommends sudo \
     && rm -rf /var/lib/apt/lists/* \
     && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \
