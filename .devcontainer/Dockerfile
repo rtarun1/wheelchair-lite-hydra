@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=nvidia/cuda:13.1.2-base-ubuntu24.04
+ARG BASE_IMAGE=nvidia/cuda:13.1.2-devel-ubuntu24.04
 FROM $BASE_IMAGE
 
 # basic args
@@ -11,7 +11,7 @@ ARG USER_GID=$USER_UID
 LABEL org.opencontainers.image.description="Wheelchair Lite"
 LABEL org.opencontainers.image.title="Wheelchair Lite"
 LABEL org.opencontainers.image.vendor="Tarun R"
-LABEL org.opencontainers.image.source="https://github.com/rtarun1/wheelchair-lite"
+LABEL org.opencontainers.image.source="https://github.com/rtarun1/wheelchair-lite-hydra"
 LABEL maintainer="tarun.ramak@gmail.com"
 LABEL org.opencontainers.image.licenses="MIT"
 
@@ -51,6 +51,24 @@ RUN curl -L -s -f -o /tmp/ros2-apt-source.deb https://github.com/ros-infrastruct
     && rm -f /tmp/ros2-apt-source.deb \
     && rm -rf /var/lib/apt/lists/*
 
+# Install TensorRT 10.15.1.29 for CUDA 13.1
+RUN rm -f /etc/apt/sources.list.d/cuda*.list && \
+    curl -fsSLO https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb && \
+    dpkg -i cuda-keyring_1.1-1_all.deb && \
+    rm -f cuda-keyring_1.1-1_all.deb && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+        libnvinfer-dev=10.15.1.29-1+cuda13.1 \
+        libnvinfer10=10.15.1.29-1+cuda13.1 \
+        libnvinfer-headers-dev=10.15.1.29-1+cuda13.1 \
+        libnvinfer-plugin-dev=10.15.1.29-1+cuda13.1 \
+        libnvinfer-plugin10=10.15.1.29-1+cuda13.1 \
+        libnvinfer-headers-plugin-dev=10.15.1.29-1+cuda13.1 \
+        libnvonnxparsers-dev=10.15.1.29-1+cuda13.1 \
+        libnvonnxparsers10=10.15.1.29-1+cuda13.1 \
+        libnvinfer-bin=10.15.1.29-1+cuda13.1 && \
+    rm -rf /var/lib/apt/lists/*
+   
 RUN apt-get update && apt-get install -y --no-install-recommends sudo \
     && rm -rf /var/lib/apt/lists/* \
     && echo "${USERNAME} ALL=(root) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} \

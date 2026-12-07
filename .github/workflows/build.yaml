@@ -41,12 +41,12 @@ jobs:
         include:
           - variant: gpu
             base_image: nvidia/cuda:13.1.2-devel-ubuntu24.04
-          - variant: cpu
-            base_image: ubuntu:24.04
+          # - variant: cpu
+          #   base_image: ubuntu:24.04
     uses: ./.github/workflows/build-workflow.yaml
     with:
       build_context: .devcontainer
-      image_name: wheelchair_lite_${{ matrix.variant }}_amd64
+      image_name: wheelchair_hydra_${{ matrix.variant }}_amd64
       image_version: ${{ github.ref_name }}
       runs_on: ubuntu-24.04
       build_args: BASE_IMAGE=${{ matrix.base_image }}
