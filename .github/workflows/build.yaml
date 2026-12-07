@@ -40,7 +40,7 @@ jobs:
       matrix:
         include:
           - variant: gpu
-            base_image: nvidia/cuda:13.0.0-tensorrt-devel-ubuntu24.04
+            base_image: nvidia/cuda:13.1.2-devel-ubuntu24.04
           # - variant: cpu
           #   base_image: ubuntu:24.04
     uses: ./.github/workflows/build-workflow.yaml
